@@ -63,6 +63,14 @@ data:
             paths:
               - /api
             strip_path: false
+            # Without this, Kong rewrites the upstream Host header to the
+            # service's own name ("kubernetes-dashboard-api") instead of
+            # forwarding the original client Host. The Cluster Shell
+            # WebSocket endpoint (clusterws.go) checks that the browser's
+            # Origin header matches the request's Host (gorilla/websocket's
+            # default same-origin check) — with the Host rewritten, that
+            # check always fails, rejecting the upgrade with 403.
+            preserve_host: true
       - name: web
         host: kubernetes-dashboard-web
         port: 8000
